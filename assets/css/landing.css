@@ -1,0 +1,237 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   kunarqa.com — صفحة الهبوط (نهار)
+
+   سطح «النهار» الحقيقي من نظام سلم (SalamDawnPalette، D-034) — نفس التدرّج
+   الكريمي الذي ترسمه شاشة الترياق على الجهاز: F8EEDF → F1E8DA → E9EDE4.
+   العلامة تُرسم حيّة على canvas: تتنفّس بايقاع الجهاز نفسه (0.98→1.03 على
+   2800ms) ويخرج منها صدى نابض — بلغة AiqoSmile: **بلا blur**، تمريرات الفا
+   فقط (قرار اداء اصلي لتنسر G5 عند 120Hz).
+
+   لا نصوص هنا عمدا — النصوص لم تُجهّز بعد. الهيكل الكامل محفوظ في
+   drafts/page-structure.draft.html.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Mikhak";
+  src: url("../fonts/mikhak-black.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("../fonts/outfit-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* السطح — تدرّج النهار نفسه (SalamDawnPalette) */
+  --dawn-top: #f8eedf;
+  --dawn-mid: #f1e8da;
+  --dawn-low: #e9ede4;
+  --dawn-end: #e4eae2;
+  --panel-top: #fbf6ec;
+
+  /* الحبر — فحمي دافئ، ليس اسود */
+  --ink: #3e3a33;
+  --muted: #6a6357;
+  --faint: #a49c8b;
+
+  --gold: #c6a05f;
+  --gold-deep: #b4924e;
+  --sage: #9fbba0;
+
+  --font-display: "Mikhak", system-ui, sans-serif;
+  --font-latin: "Outfit", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--dawn-mid);
+  color: var(--ink);
+  font-family: var(--font-latin);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 1px solid var(--gold-deep);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* ── الطبقات ─────────────────────────────────────────────────────────────── */
+/* الحقل: تدرّج النهار + وهج دافئ بطيء خلف العلامة (بلا blur) */
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* حبيبات ساكنة: عمق للسطح بلا اي كلفة حركة. على سطح فاتح تُطرح لا تُضاف. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* عدسة دافئة: تعتيم خفيف جدا عند الحواف يُجلس المشهد في ضوء */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    transparent 42%,
+    rgba(150, 128, 92, 0.06) 80%,
+    rgba(120, 100, 70, 0.13) 100%
+  );
+}
+
+/* ── المسرح ──────────────────────────────────────────────────────────────── */
+.stage {
+  position: relative;
+  z-index: 3;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 6vw, 4rem);
+  text-align: center;
+}
+
+.stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: rise 1.4s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* العلامة الحيّة — الوتر 62% من العرض، والباقي فسحة يتمدد فيها الصدى (1.42×)
+   بلا قص. النسبة 2.5 تمنع فراغا راسيا ميتا. */
+#mark {
+  display: block;
+  width: min(80vw, 620px);
+  aspect-ratio: 2.5 / 1;
+  height: auto;
+}
+
+.wordmark-ar {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7.5vw, 4.6rem);
+  line-height: 1;
+  margin: clamp(0.5rem, 2vw, 1.2rem) 0 0;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.wordmark-en {
+  font-family: var(--font-latin);
+  font-weight: 300;
+  font-size: clamp(0.64rem, 1.5vw, 0.82rem);
+  letter-spacing: 0.66em;
+  text-indent: 0.66em;
+  color: var(--faint);
+  margin: 1.15rem 0 0;
+}
+
+/* ── الحسابات ────────────────────────────────────────────────────────────── */
+.social {
+  display: flex;
+  gap: 0.7rem;
+  margin: clamp(2.4rem, 6vw, 3.4rem) 0 0;
+}
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-latin);
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 18px -10px rgba(120, 100, 70, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: color 0.35s ease, border-color 0.35s ease,
+    background 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.social a:hover {
+  color: var(--ink);
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateY(-2px);
+}
+.social svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+}
+
+.foot {
+  position: fixed;
+  z-index: 3;
+  inset-block-end: clamp(1.1rem, 3vw, 1.8rem);
+  inset-inline: 0;
+  text-align: center;
+  direction: ltr; /* سطر لاتيني خالص — بلا هذا تقفز © الى يمين السطر */
+  font-family: var(--font-latin);
+  font-weight: 300;
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  color: rgba(106, 99, 87, 0.42);
+  margin: 0;
+}
+
+/* ── تقليل الحركة ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .stage-inner {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
